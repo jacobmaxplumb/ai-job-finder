@@ -2,115 +2,12 @@ require('dotenv').config();
 const express = require('express');
 const knex = require('knex');
 const knexConfig = require('./knexfile');
-const { addLinkedInConnections, checkIfPersonIsConnected } = require('./linkedin-automation');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 const env = process.env.NODE_ENV || 'development';
 const db = knex(knexConfig[env]);
 
 app.use(express.json());
-
-// ============================================
-// LINKEDIN AUTOMATION ENDPOINTS
-// ============================================
-
-app.post('/add-connections', async (req, res) => {
-  try {
-    const { companyName, role, count } = req.body;
-
-    // Validate input
-    if (!companyName || !role || !count) {
-      return res.status(400).json({
-        error: 'Missing required parameters',
-        message: 'Please provide companyName, role, and count'
-      });
-    }
-
-    if (typeof count !== 'number' || count <= 0) {
-      return res.status(400).json({
-        error: 'Invalid count',
-        message: 'Count must be a positive number'
-      });
-    }
-
-    // Check for environment variables
-    if (!process.env.LINKEDIN_EMAIL || !process.env.LINKEDIN_PASSWORD) {
-      return res.status(500).json({
-        error: 'Missing credentials',
-        message: 'LINKEDIN_EMAIL and LINKEDIN_PASSWORD must be set in environment variables'
-      });
-    }
-
-    // Start the automation process
-    const result = await addLinkedInConnections({
-      companyName,
-      role,
-      count,
-      email: process.env.LINKEDIN_EMAIL,
-      password: process.env.LINKEDIN_PASSWORD,
-      db: db
-    });
-
-    res.json({
-      success: true,
-      message: `Successfully processed ${result.added} connections`,
-      added: result.added,
-      errors: result.errors,
-      names: result.names || []
-    });
-
-  } catch (error) {
-    console.error('Error in /add-connections endpoint:', error);
-    res.status(500).json({
-      error: 'Internal server error',
-      message: error.message
-    });
-  }
-});
-
-app.post('/check-connection', async (req, res) => {
-  try {
-    const { name } = req.body;
-
-    // Validate input
-    if (!name) {
-      return res.status(400).json({
-        error: 'Missing required parameter',
-        message: 'Please provide name'
-      });
-    }
-
-    // Check for environment variables
-    if (!process.env.LINKEDIN_EMAIL || !process.env.LINKEDIN_PASSWORD) {
-      return res.status(500).json({
-        error: 'Missing credentials',
-        message: 'LINKEDIN_EMAIL and LINKEDIN_PASSWORD must be set in environment variables'
-      });
-    }
-
-    // Check if person is connected
-    const isConnected = await checkIfPersonIsConnected({
-      personName: name,
-      email: process.env.LINKEDIN_EMAIL,
-      password: process.env.LINKEDIN_PASSWORD,
-      db: db
-    });
-
-    res.json({
-      success: true,
-      name: name,
-      isConnected: isConnected
-    });
-
-  } catch (error) {
-    console.error('Error in /check-connection endpoint:', error);
-    res.status(500).json({
-      error: 'Internal server error',
-      message: error.message
-    });
-  }
-});
 
 // ============================================
 // JOB MANAGEMENT ENDPOINTS
@@ -237,8 +134,6 @@ app.get('/health', (req, res) => {
 app.listen(PORT, () => {
   console.log(`AI Job Finder server is running on port ${PORT}`);
   console.log(`Health check: http://localhost:${PORT}/health`);
-  console.log(`LinkedIn connections: POST http://localhost:${PORT}/add-connections`);
-  console.log(`Check connection: POST http://localhost:${PORT}/check-connection`);
   console.log(`Jobs API: http://localhost:${PORT}/jobs`);
 });
 
