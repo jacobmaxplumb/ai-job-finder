@@ -118,6 +118,7 @@ app.post('/check-connection', async (req, res) => {
 
 // Create a new job
 app.post('/jobs', async (req, res) => {
+  console.log('Received request to create job:', req.body);
   try {
     const { resumeHtml, fileName, jobTitle, companyName, jobLocation, jobLink } = req.body;
     
