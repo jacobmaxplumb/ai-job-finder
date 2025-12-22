@@ -45,12 +45,25 @@ async function addLinkedInConnections({ companyName, role, count, email, passwor
     // Use system Chrome if available, otherwise use bundled Chromium
     try {
       const fs = require('fs');
-      if (fs.existsSync(chromePath)) {
-        launchOptions.executablePath = chromePath;
-        console.log(`Using Chrome at: ${chromePath}`);
+      // Common Chrome/Chromium paths to check (in order of preference)
+      const chromePaths = [
+        chromePath, // User-specified path
+        '/usr/bin/google-chrome', // Render/Ubuntu
+        '/usr/bin/chromium-browser', // Alternative Render path
+        '/usr/bin/chromium', // Another alternative
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' // macOS default
+      ];
+      
+      for (const path of chromePaths) {
+        if (fs.existsSync(path)) {
+          launchOptions.executablePath = path;
+          console.log(`Using Chrome at: ${path}`);
+          break;
+        }
       }
     } catch (e) {
       // Use bundled Chromium if Chrome check fails
+      console.log('Using bundled Chromium (no system Chrome found)');
     }
     
     browser = await puppeteer.launch(launchOptions);
@@ -781,12 +794,25 @@ async function checkIfPersonIsConnected({ personName, email, password, db }) {
     // Use system Chrome if available, otherwise use bundled Chromium
     try {
       const fs = require('fs');
-      if (fs.existsSync(chromePath)) {
-        launchOptions.executablePath = chromePath;
-        console.log(`Using Chrome at: ${chromePath}`);
+      // Common Chrome/Chromium paths to check (in order of preference)
+      const chromePaths = [
+        chromePath, // User-specified path
+        '/usr/bin/google-chrome', // Render/Ubuntu
+        '/usr/bin/chromium-browser', // Alternative Render path
+        '/usr/bin/chromium', // Another alternative
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' // macOS default
+      ];
+      
+      for (const path of chromePaths) {
+        if (fs.existsSync(path)) {
+          launchOptions.executablePath = path;
+          console.log(`Using Chrome at: ${path}`);
+          break;
+        }
       }
     } catch (e) {
       // Use bundled Chromium if Chrome check fails
+      console.log('Using bundled Chromium (no system Chrome found)');
     }
     
     browser = await puppeteer.launch(launchOptions);
