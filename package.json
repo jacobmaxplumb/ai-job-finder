@@ -10,20 +10,27 @@
     "debug-brk": "node --inspect-brk server.js",
     "migrate": "knex migrate:latest",
     "migrate:rollback": "knex migrate:rollback",
-    "migrate:make": "knex migrate:make"
+    "migrate:make": "knex migrate:make",
+    "migrate:production": "NODE_ENV=production knex migrate:latest"
   },
-  "keywords": ["linkedin", "automation", "puppeteer", "job-finder", "resume"],
+  "keywords": [
+    "linkedin",
+    "automation",
+    "puppeteer",
+    "job-finder",
+    "resume"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "express": "^4.18.2",
-    "puppeteer": "^21.5.0",
     "dotenv": "^16.3.1",
+    "express": "^4.18.2",
     "knex": "^2.5.1",
+    "pg": "^8.16.3",
+    "puppeteer": "^21.5.0",
     "sqlite3": "^5.1.6"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"
   }
 }
-

@@ -6,7 +6,8 @@ const { addLinkedInConnections, checkIfPersonIsConnected } = require('./linkedin
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const db = knex(knexConfig.development);
+const env = process.env.NODE_ENV || 'development';
+const db = knex(knexConfig[env]);
 
 app.use(express.json());
 
